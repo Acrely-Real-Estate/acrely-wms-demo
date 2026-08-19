@@ -1,0 +1,2 @@
+sed -i 's/© {new Date().getFullYear()} Acrely OS. All Rights Reserved./© 2026 Acrely Real Estate. All Rights Reserved./g' src/App.tsx
+sed -i 's/Acrely real estate group and its applications, including Acrely WMS and related services, are proprietary software developed by Acrely. All trademarks, product names, logos, designs and source code are protected by applicable intellectual property laws. Unauthorized use, reproduction or distribution is strictly prohibited./Acrely WMS is a proprietary warehouse management application developed by Acrely Real Estate./g' src/App.tsx

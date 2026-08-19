@@ -1,0 +1,5 @@
+sed -i 's/className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 justify-between items-center"/className="flex flex-1 items-center justify-between gap-x-4 lg:gap-x-6"/g' src/components/layout/Navbar.tsx
+sed -i 's/className="relative hidden lg:flex flex-1 max-w-md ml-auto mr-4"/className="relative hidden lg:flex flex-1 max-w-md ml-auto"/g' src/components/layout/Navbar.tsx
+sed -i 's/className="flex items-center gap-x-4 lg:gap-x-6 shrink-0 ml-auto lg:ml-0"/className="flex items-center gap-x-3 lg:gap-x-5 shrink-0 ml-4"/g' src/components/layout/Navbar.tsx
+sed -i 's/className="block h-10 w-full border-0 bg-transparent py-0 pl-10 pr-0 text-slate-900/className="block h-9 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#1E293B] pl-9 pr-4 py-1.5 text-sm text-slate-900/g' src/components/layout/Navbar.tsx
+sed -i 's/<div className="hidden lg:flex w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-950\/80/<div className="hidden lg:flex w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900\/50/g' src/components/layout/Navbar.tsx
