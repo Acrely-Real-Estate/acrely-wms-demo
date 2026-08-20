@@ -1,12 +1,19 @@
-import { drizzle } from 'drizzle-orm/libsql';
-import { createClient } from '@libsql/client';
-import * as schema from './schema.js';
+// Mock db for DEMO mode to avoid loading native LibSQL modules
+// The frontend uses local mock state anyway.
 
-// Fallback to in-memory SQLite database if no connection string is provided.
-// In a real production environment, this would be a PostgreSQL connection string.
-// (e.g. process.env.DATABASE_URL)
-const client = createClient({
-  url: process.env.DATABASE_URL || 'file:./local-wms.db',
-});
-
-export const db = drizzle(client, { schema });
+export const db: any = {
+  select: () => ({
+    from: (table: any) => {
+      const mockResult: any[] = [];
+      const chain = Object.assign(Promise.resolve(mockResult), {
+        orderBy: () => chain,
+        where: () => Object.assign(Promise.resolve(null), { get: () => Promise.resolve(null) }),
+        limit: () => chain
+      });
+      return chain;
+    }
+  }),
+  insert: () => ({ values: () => Promise.resolve({}) }),
+  update: () => ({ set: () => ({ where: () => Promise.resolve({}) }) }),
+  transaction: async (cb: any) => cb(db)
+};
