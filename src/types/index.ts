@@ -223,4 +223,17 @@ export interface StaffMember {
   status: StaffStatus;
   assignedWarehouseIds?: string[];
   lastLogin?: string;
+  username?: string;
+  emailLogin?: string;
+  photoUrl?: string;
+  createdAt?: string;
+  whatsappNumber?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  address?: string;
+  notes?: string;
+  twoFactorEnabled?: boolean;
+  activityLog?: Array<{id: string, action: string, details: string, timestamp: string}>;
+  recentLogins?: Array<{id: string, timestamp: string, ipAddress: string, device: string, location?: string}>;
+  documents?: Array<{id: string, name: string, category: string, fileSize: string}>;
 }

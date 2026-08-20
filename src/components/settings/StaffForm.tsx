@@ -30,16 +30,20 @@ const defaultPermissions: StaffPermissions = {
 };
 
 interface StaffFormProps {
+  isOpen: boolean;
   initialData?: StaffMember;
   onSave: (staff: Partial<StaffMember>) => void;
   onCancel: () => void;
 }
 
 export const StaffForm: React.FC<StaffFormProps> = ({
+  isOpen,
   initialData,
   onSave,
   onCancel
 }) => {
+  if (!isOpen) return null;
+
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -74,17 +78,19 @@ export const StaffForm: React.FC<StaffFormProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-[85vh] flex flex-col">
-      <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-[#0F172A]/50">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {initialData ? 'Edit Staff Member' : 'Add New Staff Member'}
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Configure profile, role, and module permissions.
-          </p>
-        </div>
-        <button 
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/75 backdrop-blur-xs animate-fadeIn">
+      <div className="fixed inset-0" onClick={onCancel} aria-hidden="true" />
+      <div className="relative w-full max-w-4xl bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-[85vh] flex flex-col z-10">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-[#0F172A]/50">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              {initialData ? 'Edit Staff Member' : 'Add New Staff Member'}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Configure profile, role, and module permissions.
+            </p>
+          </div>
+          <button 
           onClick={onCancel}
           className="p-2 text-slate-400 hover:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
         >
@@ -164,6 +170,7 @@ export const StaffForm: React.FC<StaffFormProps> = ({
           <Save className="w-4 h-4" />
           {initialData ? 'Save Changes' : 'Create Staff Member'}
         </button>
+      </div>
       </div>
     </div>
   );

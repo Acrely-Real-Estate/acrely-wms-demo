@@ -94,8 +94,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       fullName.includes(term) ||
       s.email.toLowerCase().includes(term) ||
       s.role.toLowerCase().includes(term) ||
-      s.username.toLowerCase().includes(term) ||
-      s.phone.includes(term)
+      (s.phone && s.phone.includes(term))
     );
   });
 
@@ -126,7 +125,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-5xl mx-auto w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#E5E7EB] dark:border-[#334155]">
         <div>
@@ -319,9 +318,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Modals & Dialogs */}
       <StaffForm
         isOpen={isStaffFormOpen}
-        onClose={() => setIsStaffFormOpen(false)}
+        onCancel={() => setIsStaffFormOpen(false)}
         onSave={(staff) => {
           onSaveStaffMember(staff);
+          setIsStaffFormOpen(false);
           if (onShowToast) {
             onShowToast(
               staff.id

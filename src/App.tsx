@@ -423,6 +423,56 @@ export default function App() {
                 showToast(`User role updated to ${role}`);
               }}
               staffMembers={staffMembers}
+              onSaveStaffMember={(staff) => {
+                if (staff.id) {
+                  setStaffMembers(prev => prev.map(s => s.id === staff.id ? { ...s, ...staff } as StaffMember : s));
+                } else {
+                  const newStaff: StaffMember = {
+                    ...staff,
+                    id: `SM-${Date.now()}`,
+                    status: 'Active',
+                    permissions: staff.permissions || {
+                      dashboard: { view: true, create: false, edit: false, delete: false },
+                      operations: { view: true, create: false, edit: false, delete: false },
+                      receiving: { view: true, create: false, edit: false, delete: false },
+                      putaway: { view: true, create: false, edit: false, delete: false },
+                      inventory: { view: true, create: false, edit: false, delete: false },
+                      products: { view: true, create: false, edit: false, delete: false },
+                      locations: { view: true, create: false, edit: false, delete: false },
+                      orders: { view: true, create: false, edit: false, delete: false },
+                      picking: { view: true, create: false, edit: false, delete: false },
+                      packing: { view: true, create: false, edit: false, delete: false },
+                      shipping: { view: true, create: false, edit: false, delete: false },
+                      returns: { view: true, create: false, edit: false, delete: false },
+                      transfers: { view: true, create: false, edit: false, delete: false },
+                      cycleCount: { view: true, create: false, edit: false, delete: false },
+                      barcode: { view: true, create: false, edit: false, delete: false },
+                      suppliers: { view: true, create: false, edit: false, delete: false },
+                      customers: { view: true, create: false, edit: false, delete: false },
+                      employees: { view: true, create: false, edit: false, delete: false },
+                      reports: { view: true, create: false, edit: false, delete: false },
+                      documents: { view: true, create: false, edit: false, delete: false },
+                      settings: { view: false, create: false, edit: false, delete: false },
+                      profile: { view: true, create: true, edit: true, delete: false }
+                    },
+                    lastLogin: 'Never'
+                  } as StaffMember;
+                  setStaffMembers(prev => [...prev, newStaff]);
+                }
+              }}
+              onResetStaffPassword={(staffId, newPassword) => {
+                // In a real app we'd update the DB. For demo, we just log activity or do nothing visible.
+                logActivity('Password Reset', `Password reset for staff ${staffId}`, 'security');
+              }}
+              onToggleDisableStaff={(staff) => {
+                setStaffMembers(prev => prev.map(s => s.id === staff.id ? { ...s, status: s.status === 'Active' ? 'Inactive' : 'Active' } : s));
+              }}
+              onMoveStaffToRecycleBin={(staff) => {
+                setStaffMembers(prev => prev.filter(s => s.id !== staff.id));
+                showToast(`Removed staff member ${staff.firstName}`);
+              }}
+              onDeleteEditorAccount={() => {}}
+              onDeleteDocument={() => {}}
               onShowToast={showToast}
             />
           )}
@@ -448,7 +498,7 @@ export default function App() {
           )}
 
           {/* Placeholders for new views */}
-          {!['dashboard', 'operations', 'receiving', 'putaway', 'inventory', 'locations', 'products', 'orders', 'picking', 'packing', 'shipping', 'transfers', 'returns', 'cycleCount', 'reports', 'barcode', 'settings', 'profile'].includes(activeTab) && (
+          {!['dashboard', 'operations', 'receiving', 'putaway', 'inventory', 'locations', 'products', 'orders', 'picking', 'packing', 'shipping', 'transfers', 'returns', 'cycleCount', 'reports', 'barcode', 'settings', 'profile', 'suppliers', 'customers', 'employees'].includes(activeTab) && (
             <div className="flex flex-col items-center justify-center h-64 text-center mt-12">
               <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center mb-4">
                 <Settings2 className="w-8 h-8" />
