@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, HelpCircle } from 'lucide-react';
 
 interface ScrollCTAProps {
-  onContactSales: () => void;
   scrollContainerId?: string; // If we want to track a specific container's scroll
 }
 
-export const ScrollCTA: React.FC<ScrollCTAProps> = ({ onContactSales, scrollContainerId }) => {
+export const ScrollCTA: React.FC<ScrollCTAProps> = ({ scrollContainerId }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [hasClosed, setHasClosed] = useState(false);
 
@@ -60,12 +59,12 @@ export const ScrollCTA: React.FC<ScrollCTAProps> = ({ onContactSales, scrollCont
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Get a personalized walkthrough of the platform.</p>
           </div>
         </div>
-        <button 
-          onClick={onContactSales}
+        <a 
+          href="https://www.acrelywms.com/book-demo"
           className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
         >
           Contact Sales <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        </a>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DEMO_MODE } from './config';
 import { DemoBanner } from './components/demo/DemoBanner';
-import { SalesModal } from './components/demo/SalesModal';
 import { DemoDisclaimer } from './components/demo/DemoDisclaimer';
 import { ScrollCTA } from './components/demo/ScrollCTA';
 import { ZetaAIPanel } from './components/zeta/ZetaAIPanel';
@@ -139,7 +138,6 @@ export default function App() {
 
   
   // Demo Mode State
-  const [isSalesModalOpen, setIsSalesModalOpen] = useState<boolean>(false);
   const [isZetaOpen, setIsZetaOpen] = useState<boolean>(false);
   
   // Backend Data Fetch
@@ -234,7 +232,7 @@ export default function App() {
   if (activeTab === 'login') {
     return (
       <div className="flex flex-col min-h-screen">
-        {DEMO_MODE && <DemoBanner onContactSales={() => setIsSalesModalOpen(true)} />}
+        {DEMO_MODE && <DemoBanner />}
         <div className="flex-1 flex">
           <LoginView
             onSignIn={() => {
@@ -246,23 +244,13 @@ export default function App() {
             }}
           />
         </div>
-        {DEMO_MODE && (
-          <SalesModal 
-            isOpen={isSalesModalOpen} 
-            onClose={() => setIsSalesModalOpen(false)} 
-            onSubmit={() => {
-              setIsSalesModalOpen(false);
-              showToast('Thanks — your request has been captured in this demo.', 'success');
-            }} 
-          />
-        )}
       </div>
     );
   }
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-[#0F172A] text-slate-900 dark:text-slate-50 transition-colors duration-150">
-      {DEMO_MODE && <DemoBanner onContactSales={() => setIsSalesModalOpen(true)} />}
+      {DEMO_MODE && <DemoBanner />}
       <div className="flex flex-1 w-full relative">
         {/* Sidebar */}
       <Sidebar
@@ -521,18 +509,7 @@ export default function App() {
 
       {DEMO_MODE && (
         <>
-          <SalesModal 
-            isOpen={isSalesModalOpen} 
-            onClose={() => setIsSalesModalOpen(false)} 
-            onSubmit={() => {
-              setIsSalesModalOpen(false);
-              showToast('Thanks — your request has been captured in this demo.', 'success');
-            }} 
-          />
-          <ScrollCTA 
-            onContactSales={() => setIsSalesModalOpen(true)} 
-            scrollContainerId="main-scroll-container" 
-          />
+          <ScrollCTA scrollContainerId="main-scroll-container" />
         </>
       )}
       
