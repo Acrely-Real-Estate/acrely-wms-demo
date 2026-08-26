@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ArrowUpToLine, Search, Filter, Box, MapPin, CheckCircle2, ScanLine } from 'lucide-react';
 
+import { useDemo } from '../../context/DemoContext';
+
 interface PutawayTask {
   id: string;
   lpn: string;
@@ -13,7 +15,10 @@ interface PutawayTask {
 interface PutawayViewProps { onShowToast?: (msg: string, type?: 'success'|'error') => void; }
 
 export const PutawayView: React.FC<PutawayViewProps> = ({ onShowToast }) => {
+  const { currentStep, nextStep: demoNextStep, isActive } = useDemo();
+  
   const [tasks, setTasks] = useState<PutawayTask[]>([
+    ...(isActive ? [{ id: 'PT-DEMO', lpn: 'LPN-10482', item: 'AC-2048', qty: 240, suggestedLocation: 'A01-B03-S02', status: 'pending' as const }] : []),
     { id: 'PT-1001', lpn: 'LPN-998822', item: 'Widget A', qty: 100, suggestedLocation: 'A1-B2-S1', status: 'pending' },
     { id: 'PT-1002', lpn: 'LPN-998823', item: 'Widget B', qty: 50, suggestedLocation: 'A1-B2-S2', status: 'pending' },
     { id: 'PT-1003', lpn: 'LPN-998824', item: 'Widget C', qty: 200, suggestedLocation: 'B3-A1-S1', status: 'in_progress' },
@@ -79,6 +84,19 @@ export const PutawayView: React.FC<PutawayViewProps> = ({ onShowToast }) => {
 
             <button 
               disabled={!scannedLocation}
+              onClick={() => {
+                if (scannedLocation !== activeTask.suggestedLocation) {
+                  onShowToast?.('Warning: Scanned location does not match suggested bin', 'error');
+                  return;
+                }
+                setTasks(tasks.filter(t => t.id !== activeTask.id));
+                setActiveTask(null);
+                setScannedLocation('');
+                onShowToast?.(`Putaway completed. Location updated.`, 'success');
+                if (activeTask.id === 'PT-DEMO') {
+                  demoNextStep();
+                }
+              }}
               className="w-full py-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-lg font-bold rounded-xl flex items-center justify-center gap-2 transition-colors"
             >
               <CheckCircle2 className="w-6 h-6" />

@@ -16,6 +16,8 @@ interface DashboardViewProps {
   purchaseOrders: PurchaseOrder[];
 }
 
+import { TryAcrelyCommandCenter } from '../demo/TryAcrelyCommandCenter';
+
 export const DashboardView: React.FC<DashboardViewProps> = ({ 
   warehouses, products, salesOrders, purchaseOrders, onNavigate 
 }) => {
@@ -52,6 +54,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </div>
+
+      <TryAcrelyCommandCenter onNavigate={(tab) => onNavigate?.(tab)} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1 */}
@@ -187,29 +191,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                          <ArrowDownToLine className="w-4 h-4 text-blue-500" />
                          Receiving
                        </div>
-                       <div className="text-xs text-slate-500 dark:text-slate-400">12 / 15 POs Completed</div>
+                       <div className="text-xs text-slate-500 dark:text-slate-400">{purchaseOrders.filter(o => o.status === 'Received').length} / {purchaseOrders.length} POs Completed</div>
                      </div>
-                     <div className="text-sm font-bold text-blue-600 dark:text-blue-400">80%</div>
+                     <div className="text-sm font-bold text-blue-600 dark:text-blue-400">{Math.round((purchaseOrders.filter(o => o.status === 'Received').length / purchaseOrders.length) * 100) || 0}%</div>
                    </div>
                    <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2">
-                     <div className="bg-blue-500 h-2 rounded-full" style={{width: '80%'}}></div>
-                   </div>
-                 </div>
-
-                 {/* Putaway Progress */}
-                 <div>
-                   <div className="flex justify-between items-end mb-2">
-                     <div>
-                       <div className="text-sm font-medium text-slate-900 dark:text-white flex items-center gap-2">
-                         <ArrowUpFromLine className="w-4 h-4 text-indigo-500" />
-                         Putaway
-                       </div>
-                       <div className="text-xs text-slate-500 dark:text-slate-400">37 / 42 Tasks Completed</div>
-                     </div>
-                     <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400">88%</div>
-                   </div>
-                   <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2">
-                     <div className="bg-indigo-500 h-2 rounded-full" style={{width: '88%'}}></div>
+                     <div className="bg-blue-500 h-2 rounded-full transition-all duration-500" style={{width: `${Math.round((purchaseOrders.filter(o => o.status === 'Received').length / purchaseOrders.length) * 100) || 0}%`}}></div>
                    </div>
                  </div>
 
@@ -221,12 +208,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                          <CheckSquare className="w-4 h-4 text-amber-500" />
                          Picking
                        </div>
-                       <div className="text-xs text-slate-500 dark:text-slate-400">182 / 240 Orders Picked</div>
+                       <div className="text-xs text-slate-500 dark:text-slate-400">{salesOrders.filter(o => ['Packed', 'Shipped', 'Delivered'].includes(o.status)).length} / {salesOrders.length} Orders Picked</div>
                      </div>
-                     <div className="text-sm font-bold text-amber-600 dark:text-amber-400">75%</div>
+                     <div className="text-sm font-bold text-amber-600 dark:text-amber-400">{Math.round((salesOrders.filter(o => ['Packed', 'Shipped', 'Delivered'].includes(o.status)).length / salesOrders.length) * 100) || 0}%</div>
                    </div>
                    <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2">
-                     <div className="bg-amber-500 h-2 rounded-full" style={{width: '75%'}}></div>
+                     <div className="bg-amber-500 h-2 rounded-full transition-all duration-500" style={{width: `${Math.round((salesOrders.filter(o => ['Packed', 'Shipped', 'Delivered'].includes(o.status)).length / salesOrders.length) * 100) || 0}%`}}></div>
                    </div>
                  </div>
 
@@ -238,12 +225,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                          <Box className="w-4 h-4 text-emerald-500" />
                          Packing
                        </div>
-                       <div className="text-xs text-slate-500 dark:text-slate-400">145 / 182 Orders Packed</div>
+                       <div className="text-xs text-slate-500 dark:text-slate-400">{salesOrders.filter(o => ['Shipped', 'Delivered'].includes(o.status)).length} / {salesOrders.length} Orders Packed</div>
                      </div>
-                     <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">79%</div>
+                     <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{Math.round((salesOrders.filter(o => ['Shipped', 'Delivered'].includes(o.status)).length / salesOrders.length) * 100) || 0}%</div>
                    </div>
                    <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2">
-                     <div className="bg-emerald-500 h-2 rounded-full" style={{width: '79%'}}></div>
+                     <div className="bg-emerald-500 h-2 rounded-full transition-all duration-500" style={{width: `${Math.round((salesOrders.filter(o => ['Shipped', 'Delivered'].includes(o.status)).length / salesOrders.length) * 100) || 0}%`}}></div>
                    </div>
                  </div>
 

@@ -3,14 +3,17 @@ import { PurchaseOrder } from '../../types';
 import { 
   ArrowDownToLine, Search, Filter, Truck, Package, CheckSquare, Barcode, Warehouse, RefreshCcw, FileText, ChevronRight, CheckCircle2, X
 } from 'lucide-react';
+import { useDemo } from '../../context/DemoContext';
 
 interface ReceivingViewProps {
   onShowToast?: (msg: string, type?: 'success' | 'error') => void;
   purchaseOrders: PurchaseOrder[];
   onUpdatePO?: (po: PurchaseOrder) => void;
+  onReceive?: (poId: string, items: {productId: string, qty: number}[]) => void;
 }
 
-export const ReceivingView: React.FC<ReceivingViewProps> = ({ purchaseOrders, onUpdatePO, onShowToast }) => {
+export const ReceivingView: React.FC<ReceivingViewProps> = ({ purchaseOrders, onUpdatePO, onReceive, onShowToast }) => {
+  const { currentStep, nextStep: demoNextStep, isActive } = useDemo();
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [selectedPO, setSelectedPO] = useState<PurchaseOrder | null>(null);
@@ -35,8 +38,17 @@ export const ReceivingView: React.FC<ReceivingViewProps> = ({ purchaseOrders, on
 
   const nextStep = () => {
     if (workflowStep === 5 && selectedPO) {
-      if (onUpdatePO) onUpdatePO({ ...selectedPO, status: 'Received' });
+      if (onReceive) {
+        onReceive(selectedPO.id, selectedPO.items.map(i => ({ productId: i.productId, qty: i.quantity })));
+      } else if (onUpdatePO) {
+        onUpdatePO({ ...selectedPO, status: 'Received' });
+      }
       onShowToast?.(`PO ${selectedPO.poNumber} fully received and putaway tasks generated`, 'success');
+      
+      if (isActive && selectedPO.poNumber === 'PO-10482') {
+        demoNextStep();
+      }
+
       setSelectedPO(null);
       setWorkflowStep(0);
       setQaResults({});

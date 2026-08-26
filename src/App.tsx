@@ -13,6 +13,10 @@ import { BarcodeCenterView } from './components/views/BarcodeCenterView';
 import { SuppliersView } from "./components/views/SuppliersView";
 import { CustomersView } from "./components/views/CustomersView";
 import { EmployeesView } from "./components/views/EmployeesView";
+import { WelcomeModal } from './components/demo/WelcomeModal';
+import { DemoProgressIndicator } from './components/demo/DemoProgressIndicator';
+import { OrderFulfilledModal } from './components/demo/OrderFulfilledModal';
+import { useDemo } from './context/DemoContext';
 
 import { ProductsView } from './components/views/ProductsView';
 import { ReceivingView } from './components/views/ReceivingView';
@@ -112,6 +116,29 @@ export default function App() {
       }
       return p;
     }));
+    
+    // Update inventory items for demo realism
+    setInventoryItems(items => {
+      const newItems = [...items];
+      receivedItems.forEach(ri => {
+        const existing = newItems.find(i => i.productId === ri.productId);
+        if (existing) {
+          existing.quantity += ri.qty;
+        } else {
+          newItems.push({
+            id: `INV-${Date.now()}`,
+            productId: ri.productId,
+            warehouseId: 'W-001',
+            locationBinId: 'A01-B03-S02',
+            quantity: ri.qty,
+            status: 'Available',
+            lastUpdated: new Date().toISOString()
+          } as any);
+        }
+      });
+      return newItems;
+    });
+
     setActivities(acts => [{
       id: `ACT-${Date.now()}`,
       title: `PO Received`,
@@ -139,6 +166,20 @@ export default function App() {
   
   // Demo Mode State
   const [isZetaOpen, setIsZetaOpen] = useState<boolean>(false);
+  const { currentStep, isActive } = useDemo();
+
+  useEffect(() => {
+    if (isActive) {
+      if (currentStep === 'receiving') setActiveTab('receiving');
+      else if (currentStep === 'putaway') setActiveTab('putaway');
+      else if (currentStep === 'inventory') setActiveTab('inventory');
+      else if (currentStep === 'orders') setActiveTab('orders');
+      else if (currentStep === 'picking') setActiveTab('picking');
+      else if (currentStep === 'packing') setActiveTab('packing');
+      else if (currentStep === 'dispatch') setActiveTab('shipping');
+      else if (currentStep === 'complete') setActiveTab('dashboard');
+    }
+  }, [currentStep, isActive]);
   
   // Backend Data Fetch
   useEffect(() => {
@@ -239,9 +280,6 @@ export default function App() {
               setActiveTab('dashboard');
               showToast('Welcome back to Acrely WMS', 'success');
             }}
-            onAuditLog={(log) => {
-              logActivity(`[Security Audit] ${log.action}`, `${log.details} [User: ${log.user} | IP: ${log.ipAddress}]`, 'security');
-            }}
           />
         </div>
       </div>
@@ -322,7 +360,7 @@ export default function App() {
           )}
 
           {activeTab === 'receiving' && (
-            <ReceivingView purchaseOrders={purchaseOrders} onUpdatePO={(po) => setPurchaseOrders(purchaseOrders.map(p => p.id === po.id ? po : p))} onShowToast={showToast} />
+            <ReceivingView purchaseOrders={purchaseOrders} onUpdatePO={(po) => setPurchaseOrders(purchaseOrders.map(p => p.id === po.id ? po : p))} onReceive={(poId, items) => handleReceivePO(poId, items)} onShowToast={showToast} />
           )}
 
           {activeTab === 'putaway' && (
@@ -514,6 +552,9 @@ export default function App() {
       )}
       
       <ZetaAIPanel isOpen={isZetaOpen} onClose={() => setIsZetaOpen(false)} onOpen={() => setIsZetaOpen(true)} />
+      <WelcomeModal />
+      <DemoProgressIndicator />
+      <OrderFulfilledModal onExplore={() => setActiveTab('dashboard')} />
       </div>
     </div>
   );

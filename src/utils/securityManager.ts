@@ -37,6 +37,9 @@ export interface LoginSecurityState {
   twoFactorEnabled: boolean;
   emailVerified: boolean;
   loginApprovalNewDevices: boolean;
+  otpRequested?: boolean;
+  expectedOtp?: string;
+  otpExpiry?: number;
 }
 
 const SECURITY_STATE_KEY = 'acrely_login_security_state';
@@ -50,7 +53,8 @@ export const DEFAULT_SECURITY_STATE: LoginSecurityState = {
   passwordExpirationDays: 90,
   twoFactorEnabled: false,
   emailVerified: true,
-  loginApprovalNewDevices: true
+  loginApprovalNewDevices: true,
+  otpRequested: false
 };
 
 class SecurityEngine {
@@ -83,9 +87,9 @@ class SecurityEngine {
             ipAddress: '182.73.128.45',
             deviceBrowser: 'Chrome 126 on macOS (Darwin)',
             location: 'Chennai, Tamil Nadu, India',
-            failedAttempts: 5,
-            lockoutDurationMinutes: 2,
-            attemptedEmail: 'admin@acrely.com',
+            failedAttempts: 3,
+            lockoutDurationMinutes: 3,
+            attemptedEmail: 'demo-owner@example.com',
             status: 'DELIVERED'
           }
         ];
@@ -139,6 +143,31 @@ class SecurityEngine {
     this.saveState();
   }
 
+  public async requestOtp(email: string): Promise<void> {
+    const normalizedEmail = email.toLowerCase().trim();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    this.state.expectedOtp = otp;
+    this.state.otpExpiry = Date.now() + 10 * 60 * 1000;
+    this.saveState();
+    console.log(`[DEMO ONLY] OTP for ${normalizedEmail} is ${otp}`);
+  }
+
+  public async verifyOtp(email: string, otp: string): Promise<{success: boolean; error?: string}> {
+    const now = Date.now();
+    if (!this.state.expectedOtp || now > (this.state.otpExpiry || 0)) {
+      return { success: false, error: 'Verification code expired.' };
+    }
+    if (this.state.expectedOtp !== otp) {
+      return { success: false, error: 'Incorrect verification code.' };
+    }
+    this.state.otpRequested = false;
+    this.state.lockoutUntil = null;
+    this.state.failedAttempts = 0;
+    this.state.totalLockoutsLogged = 0;
+    this.saveState();
+    return { success: true };
+  }
+
   /**
    * Process a login attempt with full rate limiting, lockout policies, and security audit logging.
    */
@@ -149,11 +178,21 @@ class SecurityEngine {
   ): {
     success: boolean;
     lockedOut: boolean;
+    requiresOtp?: boolean;
     remainingSeconds?: number;
     message: string;
     alertCreated?: SecurityAlert;
   } {
     const now = Date.now();
+
+    if (this.state.otpRequested) {
+      return {
+        success: false,
+        lockedOut: true,
+        requiresOtp: true,
+        message: 'Account requires verification.'
+      };
+    }
 
     // 1. Check if account is currently locked out
     if (this.state.lockoutUntil && now < this.state.lockoutUntil) {
@@ -162,7 +201,7 @@ class SecurityEngine {
         success: false,
         lockedOut: true,
         remainingSeconds,
-        message: 'Too many failed login attempts. Your account has been temporarily locked for 2 minutes. Please try again later.'
+        message: 'Too many failed login attempts. Your account has been temporarily locked for 3 minutes. Please try again later.'
       };
     }
 
@@ -184,8 +223,8 @@ class SecurityEngine {
 
     // Standard credential validation (Demo credentials accepted)
     const normalizedEmail = email.trim().toLowerCase();
-    const isMasterPassword = passwordAttempt === 'acrely2026' || passwordAttempt === 'password123';
-    const isKnownAccount = normalizedEmail === 'admin@acrely.com' || normalizedEmail === 'sanjay@acrely.com' || normalizedEmail.endsWith('@acrely.com');
+    const isMasterPassword = passwordAttempt === 'demo2026';
+    const isKnownAccount = normalizedEmail === 'demo-owner@example.com';
 
     // 3. Successful Login Case
     if (isKnownAccount && isMasterPassword) {
@@ -230,12 +269,20 @@ class SecurityEngine {
       });
     }
 
-    // Check if limit of 5 consecutive failed attempts is reached
-    if (this.state.failedAttempts >= 5) {
-      // 2-minute lockout (120,000 ms)
-      const lockoutDurationMs = 2 * 60 * 1000;
-      this.state.lockoutUntil = now + lockoutDurationMs;
+    // Check if limit of consecutive failed attempts is reached
+    if (this.state.failedAttempts >= 3) {
       this.state.totalLockoutsLogged += 1;
+      
+      let requiresOtp = false;
+      let remainingSeconds = 180;
+      
+      if (this.state.totalLockoutsLogged >= 2) {
+        requiresOtp = true;
+        this.state.otpRequested = true;
+      } else {
+        const lockoutDurationMs = 3 * 60 * 1000;
+        this.state.lockoutUntil = now + lockoutDurationMs;
+      }
       this.saveState();
 
       // Create Security Alert Email Notification
@@ -250,9 +297,9 @@ class SecurityEngine {
         ipAddress: mockIp,
         deviceBrowser: parsedBrowser,
         location: 'Chennai, Tamil Nadu, India',
-        failedAttempts: 5,
-        lockoutDurationMinutes: 2,
-        attemptedEmail: normalizedEmail || 'admin@acrely.com',
+        failedAttempts: 3,
+        lockoutDurationMinutes: requiresOtp ? 0 : 3,
+        attemptedEmail: normalizedEmail || 'demo-owner@example.com',
         status: 'SENT'
       };
 
@@ -262,9 +309,9 @@ class SecurityEngine {
       if (onAuditLog) {
         onAuditLog({
           timestamp: new Date().toLocaleString(),
-          user: normalizedEmail || 'admin@acrely.com',
+          user: normalizedEmail || 'demo-owner@example.com',
           action: 'ACCOUNT TEMPORARILY LOCKED',
-          details: 'Account locked for 2 minutes following 5 consecutive failed login attempts. Security notification dispatched to owner.',
+          details: requiresOtp ? 'Account requires OTP verification after repeated lockouts.' : 'Account locked for 3 minutes following 3 consecutive failed login attempts.',
           ipAddress: mockIp,
           status: 'Warning'
         });
@@ -273,13 +320,14 @@ class SecurityEngine {
       return {
         success: false,
         lockedOut: true,
-        remainingSeconds: 120,
-        message: 'Too many failed login attempts. Your account has been temporarily locked for 2 minutes. Please try again later.',
+        requiresOtp: requiresOtp,
+        remainingSeconds: requiresOtp ? undefined : remainingSeconds,
+        message: requiresOtp ? 'Account requires verification.' : 'Too many failed login attempts. Your account has been temporarily locked for 3 minutes. Please try again later.',
         alertCreated: alertNotification
       };
     }
 
-    // Attempts 1 through 4: Return generic message without revealing if email exists
+    // Attempts 1 through 2: Return generic message
     this.saveState();
     return {
       success: false,

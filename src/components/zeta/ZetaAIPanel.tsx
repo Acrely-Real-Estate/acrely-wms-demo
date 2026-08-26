@@ -59,6 +59,34 @@ export const ZetaAIPanel: React.FC<ZetaAIPanelProps> = ({ isOpen, onClose, onOpe
       if (lowerText.match(/^(hi|hello|hey|greetings|good morning|good afternoon)/)) {
         responseText = `Hi! I'm Zeta, Acrely WMS's AI assistant.<br/><br/>Zeta AI is currently under development and isn't fully available yet. We're working on bringing the assistant into Acrely WMS.<br/><br/>Want updates when it launches?<br/>Follow Acrely WMS on LinkedIn to stay updated:<br/><a href="https://www.linkedin.com/company/acrelywms/" target="_blank" class="text-blue-500 hover:underline">https://www.linkedin.com/company/acrelywms/</a>`;
         isHtml = true;
+      } else if (lowerText.includes("attention")) {
+        responseText = `3 exceptions require attention.<br/><br/>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2"><span class="text-red-500">🔴</span> <strong>SO-20491</strong></div>
+          <div class="text-xs text-slate-500 ml-6">Dispatch cutoff approaching.</div>
+          
+          <div class="flex items-center gap-2 mt-2"><span class="text-orange-500">🟠</span> <strong>AC-2048</strong></div>
+          <div class="text-xs text-slate-500 ml-6">Inventory approaching reorder threshold.</div>
+          
+          <div class="flex items-center gap-2 mt-2"><span class="text-yellow-500">🟡</span> <strong>PO-10482</strong></div>
+          <div class="text-xs text-slate-500 ml-6">Receiving requires attention.</div>
+        </div>
+        <br/>
+        <button class="w-full mt-2 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded font-medium text-sm transition-colors">View Exceptions</button>`;
+        isHtml = true;
+      } else if (lowerText.includes("delayed")) {
+        responseText = `2 orders are currently at risk.<br/><br/>
+        <div class="space-y-3">
+          <div>
+            <strong>SO-20491</strong><br/>
+            <span class="text-xs text-slate-500">42 minutes to cutoff.</span>
+          </div>
+          <div>
+            <strong>SO-20477</strong><br/>
+            <span class="text-xs text-slate-500">1h 18m to cutoff.</span>
+          </div>
+        </div>`;
+        isHtml = true;
       } else {
         responseText = `Thanks for your question! I'm Zeta, the AI assistant for Acrely WMS. I am currently under development and don't have live access to your warehouse data just yet. Stay tuned for future updates!`;
       }
@@ -187,7 +215,7 @@ export const ZetaAIPanel: React.FC<ZetaAIPanelProps> = ({ isOpen, onClose, onOpe
           <div className="mt-3 flex items-start gap-1.5 text-slate-400 justify-center">
             <Info className="w-3 h-3 mt-0.5 shrink-0" />
             <p className="text-[10px] leading-tight text-center">
-              Zeta AI is currently a product preview.
+              ZETA AI PREVIEW: Responses shown in this demo use sample warehouse data.
             </p>
           </div>
         </div>

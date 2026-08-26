@@ -1,38 +1,44 @@
-import React from 'react';
-import { ShieldAlert, Clock, MapPin, Monitor, Globe, X, CheckCircle2, Lock, ArrowRight } from 'lucide-react';
-import { SecurityAlert } from '../../utils/securityManager';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, ShieldCheck, Mail, MapPin, Globe, Cpu, User, Clock, ShieldAlert, X, ChevronRight, Activity, ArrowRight } from 'lucide-react';
+import { securityEngine, SecurityAlert } from '../../utils/securityManager';
 
 interface SecurityAlertModalProps {
   isOpen: boolean;
   onClose: () => void;
-  alert: SecurityAlert | null;
 }
 
 export const SecurityAlertModal: React.FC<SecurityAlertModalProps> = ({
   isOpen,
-  onClose,
-  alert
+  onClose
 }) => {
-  if (!isOpen || !alert) return null;
+  const [logs, setLogs] = useState<SecurityAlert[]>([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setLogs(securityEngine.getAlerts());
+    }
+  }, [isOpen]);
+
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn">
       <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <div className="relative w-full max-w-xl bg-white dark:bg-[#1E293B] border border-[#E5E7EB] dark:border-[#334155] rounded-2xl shadow-2xl overflow-hidden z-10 my-auto animate-scaleUp">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-[#1E293B] border border-[#E5E7EB] dark:border-[#334155] rounded-2xl shadow-2xl overflow-hidden z-10 my-auto animate-scaleUp">
         
         {/* Top Security Banner */}
-        <div className="bg-gradient-to-r from-red-600 via-amber-600 to-red-700 p-4 text-white flex items-center justify-between">
+        <div className="bg-gradient-to-r from-slate-800 to-slate-900 p-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/20 backdrop-blur-md rounded-xl">
-              <ShieldAlert className="w-6 h-6 text-white" />
+              <ShieldCheck className="w-6 h-6 text-blue-400" />
             </div>
             <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-200">
-                ACRELY WMS SECURITY PREVIEW
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-blue-200">
+                ACRELY WMS
               </span>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                {alert.subject}
-                <span className="px-1.5 py-0.5 bg-red-900/50 text-[9px] uppercase tracking-wider rounded">Demo</span>
+                Security Log Preview
+                <span className="px-1.5 py-0.5 bg-blue-900/50 text-[9px] uppercase tracking-wider rounded border border-blue-700/50">Demo</span>
               </h3>
             </div>
           </div>
@@ -44,102 +50,41 @@ export const SecurityAlertModal: React.FC<SecurityAlertModalProps> = ({
           </button>
         </div>
 
-        {/* Simulated Security Email Container */}
-        <div className="p-6 space-y-5 text-xs text-[#111827] dark:text-[#F8FAFC] max-h-[80vh] overflow-y-auto">
+        <div className="p-6 space-y-5 text-sm text-[#111827] dark:text-[#F8FAFC] max-h-[80vh] overflow-y-auto">
+          {logs.length === 0 ? (
+            <div className="text-center p-8 text-gray-500 flex flex-col items-center">
+              <Activity className="w-12 h-12 text-gray-300 dark:text-slate-700 mb-4" />
+              <p>No recent security events.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {logs.map(log => (
+                <div key={log.id} className="p-4 bg-slate-50 dark:bg-[#0F172A] border border-[#E5E7EB] dark:border-[#334155] rounded-xl flex items-start gap-4">
+                  <div className={`mt-0.5 w-2 h-2 rounded-full ${
+                    log.status === 'SENT' ? 'bg-amber-500' : 'bg-emerald-500'
+                  }`} />
+                  <div className="flex-1 space-y-1">
+                    <div className="flex justify-between items-start">
+                      <h4 className="font-bold text-[#111827] dark:text-[#F8FAFC]">{log.subject}</h4>
+                      <span className="text-xs text-gray-500 font-mono">{log.timestamp}</span>
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-[#CBD5E1]">
+                      Failed Attempts: {log.failedAttempts} | IP: {log.ipAddress} | Location: {log.location}
+                    </p>
+                    <p className="text-[10px] text-gray-400 font-mono pt-1">Target: {log.attemptedEmail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           
-          {/* Email Headers Card */}
-          <div className="p-3 bg-slate-50 dark:bg-[#0F172A] border border-[#E5E7EB] dark:border-[#334155] rounded-xl space-y-1.5 font-mono text-[11px]">
-            <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-[#94A3B8]">From:</span>
-              <span className="font-semibold text-[#2563EB] dark:text-blue-400">security-alerts@acrely.com</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-[#94A3B8]">To:</span>
-              <span className="font-semibold text-gray-800 dark:text-[#CBD5E1]">{alert.recipientEmail}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-[#94A3B8]">Date:</span>
-              <span className="text-gray-700 dark:text-[#CBD5E1]">{alert.timestamp}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-[#94A3B8]">Status:</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Dispatched to Owner (Simulated)
-              </span>
-            </div>
-          </div>
-
-          {/* Email Body Content */}
-          <div className="space-y-3 leading-relaxed">
-            <p className="font-semibold text-[#111827] dark:text-[#F8FAFC]">
-              Dear Account Owner,
-            </p>
-            <p className="text-gray-600 dark:text-[#CBD5E1]">
-              Our automated threat response system detected <strong className="text-red-600 dark:text-red-400">{alert.failedAttempts} consecutive failed login attempts</strong> for account <code className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-red-600 dark:text-red-300 font-bold">{alert.attemptedEmail}</code>.
-            </p>
-            <p className="text-gray-600 dark:text-[#CBD5E1]">
-              As an enterprise security precaution, access to this account has been <strong className="text-red-600 dark:text-red-400">temporarily locked for {alert.lockoutDurationMinutes} minutes</strong> to prevent unauthorized brute-force entry.
-            </p>
-          </div>
-
-          {/* Incident Technical Details Grid */}
-          <div className="p-4 bg-red-50/60 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 rounded-xl space-y-2.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-red-900 dark:text-red-300 block border-b border-red-200 dark:border-red-900/50 pb-1.5">
-              Incident Analysis & Location Data
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                <div>
-                  <span className="text-gray-500 dark:text-slate-400 block text-[10px]">Timestamp:</span>
-                  <span className="font-mono font-bold text-gray-800 dark:text-slate-200">{alert.timestamp}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                <div>
-                  <span className="text-gray-500 dark:text-slate-400 block text-[10px]">Origin IP Address:</span>
-                  <span className="font-mono font-bold text-gray-800 dark:text-slate-200">{alert.ipAddress}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Monitor className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                <div>
-                  <span className="text-gray-500 dark:text-slate-400 block text-[10px]">Device & Browser:</span>
-                  <span className="font-medium text-gray-800 dark:text-slate-200">{alert.deviceBrowser}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
-                <div>
-                  <span className="text-gray-500 dark:text-slate-400 block text-[10px]">Approx. Location:</span>
-                  <span className="font-medium text-gray-800 dark:text-slate-200">{alert.location}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Action Recommendations */}
-          <div className="p-3.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl space-y-1.5 text-amber-900 dark:text-amber-200 text-xs">
-            <span className="font-bold flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              Recommended Security Actions:
-            </span>
-            <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-800 dark:text-amber-300">
-              <li>If you attempted this login, please wait 2 minutes for the lockout timer to expire.</li>
-              <li>If this wasn't you, your account may be under automated credential spray. Reset your password immediately.</li>
-              <li>Review active device sessions in Acrely WMS Settings → Security & Sessions.</li>
-            </ul>
-          </div>
-
-          {/* Footer signature */}
-          <div className="pt-2 text-[11px] text-gray-500 dark:text-[#94A3B8] border-t border-[#E5E7EB] dark:border-[#334155] flex items-center justify-between">
+          <div className="pt-4 mt-2 text-[11px] text-gray-500 dark:text-[#94A3B8] border-t border-[#E5E7EB] dark:border-[#334155] flex items-center justify-between">
             <span>Acrely WMS Security Operations Center (Simulation)</span>
             <button
               onClick={onClose}
               className="px-4 py-1.5 bg-[#2563EB] hover:bg-[#3B82F6] text-white font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <span>Acknowledge Notice</span>
+              <span>Close</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

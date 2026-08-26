@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SalesOrder } from '../../types';
 import { Scan, Search, MapPin, CheckCircle2, ScanLine, Filter, AlertCircle, ShoppingCart } from 'lucide-react';
+import { useDemo } from '../../context/DemoContext';
 
 interface PickingViewProps {
   onShowToast?: (msg: string, type?: 'success'|'error') => void;
@@ -26,10 +27,12 @@ export const PickingView: React.FC<PickingViewProps> = ({ salesOrders = [], onUp
     setScannedLocation('');
   };
 
+  const { isActive, currentStep, nextStep: demoNextStep } = useDemo();
+
   const handleConfirmPick = (productId: string, expectedQty: number) => {
     const currentPicked = pickedItems[productId] || 0;
     if (currentPicked < expectedQty) {
-      const newPicked = { ...pickedItems, [productId]: currentPicked + 1 };
+      const newPicked = { ...pickedItems, [productId]: expectedQty };
       setPickedItems(newPicked);
       
       // Auto-clear inputs for next scan
@@ -46,7 +49,12 @@ export const PickingView: React.FC<PickingViewProps> = ({ salesOrders = [], onUp
           if (onUpdateOrder) {
             onUpdateOrder({ ...activeOrder, status: 'Packed' });
           }
-          onShowToast?.(`Order ${activeOrder.orderNumber} fully picked and sent to Packing`, 'success');
+          onShowToast?.(`Order ${activeOrder.orderNumber || activeOrder.id} fully picked and sent to Packing`, 'success');
+          
+          if (isActive && (activeOrder.orderNumber === 'SO-20491' || activeOrder.id === 'SO-20491')) {
+            demoNextStep();
+          }
+
           setActiveOrderId(null);
         } else {
           onShowToast?.('Item picked', 'success');

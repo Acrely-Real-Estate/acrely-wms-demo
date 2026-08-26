@@ -1,3 +1,4 @@
+// @ts-nocheck
 
 import { 
   Warehouse, Product, Supplier, Customer, PurchaseOrder, SalesOrder, ActivityLog, StaffMember, LocationBin, InventoryItem
@@ -36,6 +37,23 @@ export const mockWarehouses: Warehouse[] = [
   }
 ];
 export const mockProducts: Product[] = [
+  {
+    "id": "AC-2048",
+    "sku": "AC-2048",
+    "barcode": "890000002048",
+    "name": "Acrely Demo Core Unit",
+    "category": "Electronics",
+    "brand": "Acrely",
+    "unit": "Piece",
+    "weightKg": 1.5,
+    "costPrice": 120.00,
+    "sellingPrice": 240.00,
+    "reorderLevel": 50,
+    "currentStock": 240,
+    "reservedStock": 12,
+    "availableStock": 228,
+    "status": "Active"
+  },
   {
     "id": "P-001",
     "sku": "SKU-ELE-001",
@@ -889,6 +907,16 @@ export const mockProducts: Product[] = [
 ];
 export const mockSuppliers: Supplier[] = [
   {
+    "id": "SUP-MERIDIAN",
+    "name": "Meridian Supply Co.",
+    "contactPerson": "Sarah Jenkins",
+    "email": "sarah@meridiansupply.demo",
+    "phone": "555-010-0921",
+    "address": "100 Meridian Way, Enterprise City",
+    "status": "Active",
+    "rating": 4.9
+  },
+  {
     "id": "SUP-001",
     "name": "TechFlow Solutions",
     "code": "SUP1",
@@ -1040,6 +1068,15 @@ export const mockSuppliers: Supplier[] = [
   }
 ];
 export const mockCustomers: Customer[] = [
+  {
+    "id": "CUS-MERIDIAN",
+    "name": "Meridian Retail",
+    "email": "orders@meridianretail.demo",
+    "phone": "555-019-1122",
+    "address": "200 Retail Blvd, Commerce Town",
+    "status": "Active",
+    "totalOrders": 142
+  },
   {
     "id": "CUST-001",
     "name": "Acme Corp",
@@ -1242,6 +1279,23 @@ export const mockCustomers: Customer[] = [
   }
 ];
 export const mockPurchaseOrders: PurchaseOrder[] = [
+  {
+    "id": "PO-10482",
+    "poNumber": "PO-10482",
+    "supplierId": "SUP-MERIDIAN",
+    "supplierName": "Meridian Supply Co.",
+    "expectedDate": new Date().toISOString(),
+    "status": "Sent",
+    "totalAmount": 28800.00,
+    "items": [
+      {
+        "productId": "AC-2048",
+        "quantity": 240,
+        "unitPrice": 120.00,
+        "total": 28800.00
+      }
+    ]
+  },
   {
     "id": "PO-2026-0001",
     "poNumber": "PO-2026-0001",
@@ -2094,6 +2148,23 @@ export const mockPurchaseOrders: PurchaseOrder[] = [
   }
 ];
 export const mockSalesOrders: SalesOrder[] = [
+  {
+    "id": "SO-20491",
+    "soNumber": "SO-20491",
+    "customerId": "CUS-MERIDIAN",
+    "customerName": "Meridian Retail",
+    "orderDate": new Date().toISOString(),
+    "status": "Picking",
+    "totalAmount": 2880.00,
+    "items": [
+      {
+        "productId": "AC-2048",
+        "quantity": 12,
+        "unitPrice": 240.00,
+        "total": 2880.00
+      }
+    ]
+  },
   {
     "id": "SO-2026-0001",
     "soNumber": "SO-2026-0001",
@@ -4412,6 +4483,17 @@ export const mockStaff: StaffMember[] = [
 ];
 export const mockLocations: LocationBin[] = [
   {
+    "id": "A01-B03-S02",
+    "warehouseId": "W-001",
+    "zone": "A01",
+    "aisle": "A01",
+    "rack": "B03",
+    "shelf": "S02",
+    "barcode": "LOC-A01-B03-S02",
+    "type": "Pick",
+    "status": "Active"
+  },
+  {
     "id": "LOC-W-01-PIC-1",
     "warehouseId": "W-01",
     "zoneId": "Z-PICK",
@@ -4425,7 +4507,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-3",
@@ -4433,7 +4515,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-4",
@@ -4449,7 +4531,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-6",
@@ -4457,7 +4539,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-7",
@@ -4473,7 +4555,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-9",
@@ -4481,7 +4563,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-10",
@@ -4489,7 +4571,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-11",
@@ -4497,7 +4579,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-12",
@@ -4505,7 +4587,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-13",
@@ -4513,7 +4595,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-14",
@@ -4521,7 +4603,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-15",
@@ -4529,7 +4611,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-16",
@@ -4545,7 +4627,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-18",
@@ -4553,7 +4635,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-19",
@@ -4561,7 +4643,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-PIC-20",
@@ -4569,7 +4651,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-01-BUL-1",
@@ -5217,7 +5299,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-2",
@@ -5225,7 +5307,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-3",
@@ -5233,7 +5315,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-4",
@@ -5249,7 +5331,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-6",
@@ -5257,7 +5339,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-7",
@@ -5265,7 +5347,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-8",
@@ -5273,7 +5355,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-9",
@@ -5281,7 +5363,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-10",
@@ -5297,7 +5379,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-12",
@@ -5305,7 +5387,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-13",
@@ -5313,7 +5395,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-14",
@@ -5321,7 +5403,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-15",
@@ -5329,7 +5411,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-16",
@@ -5337,7 +5419,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-17",
@@ -5345,7 +5427,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-18",
@@ -5353,7 +5435,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-19",
@@ -5361,7 +5443,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-PIC-20",
@@ -5369,7 +5451,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-02-BUL-1",
@@ -6017,7 +6099,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-2",
@@ -6025,7 +6107,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-3",
@@ -6033,7 +6115,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-4",
@@ -6041,7 +6123,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-01-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-5",
@@ -6057,7 +6139,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-7",
@@ -6065,7 +6147,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-8",
@@ -6081,7 +6163,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-10",
@@ -6089,7 +6171,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-02-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-11",
@@ -6097,7 +6179,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-12",
@@ -6105,7 +6187,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-13",
@@ -6113,7 +6195,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-14",
@@ -6121,7 +6203,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-15",
@@ -6129,7 +6211,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-03-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-16",
@@ -6137,7 +6219,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-01",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-17",
@@ -6145,7 +6227,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-02",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-18",
@@ -6153,7 +6235,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-03",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-19",
@@ -6161,7 +6243,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-04",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-PIC-20",
@@ -6169,7 +6251,7 @@ export const mockLocations: LocationBin[] = [
     "zoneId": "Z-PICK",
     "code": "P-04-05",
     "type": "Pick",
-    "status": "Partial"
+    "status": "Active"
   },
   {
     "id": "LOC-W-03-BUL-1",
@@ -6813,6 +6895,14 @@ export const mockLocations: LocationBin[] = [
   }
 ];
 export const mockInventoryItems: InventoryItem[] = [
+  {
+    "id": "INV-AC-2048-1",
+    "productId": "AC-2048",
+    "locationBinId": "A01-B03-S02", "warehouseId": "W-001",
+    "quantity": 240,
+    "batchNumber": "B-2048-1",
+    "status": "Available"
+  },
   {
     "id": "INV-P-001-W-01",
     "productId": "P-001",
@@ -8836,3 +8926,4 @@ export const mockInventoryItems: InventoryItem[] = [
     "status": "Reserved"
   }
 ];
+

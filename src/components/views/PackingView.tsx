@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SalesOrder } from '../../types';
 import { Package, Search, Box, Printer, CheckCircle2, ChevronRight, CheckSquare, Weight, Truck } from 'lucide-react';
+import { useDemo } from '../../context/DemoContext';
 
 interface PackingViewProps {
   onShowToast?: (msg: string, type?: 'success'|'error') => void;
@@ -24,6 +25,8 @@ export const PackingView: React.FC<PackingViewProps> = ({ salesOrders = [], onUp
   
   const activeOrder = packedOrders.find(o => o.id === activeOrderId) || null;
 
+  const { isActive, nextStep: demoNextStep } = useDemo();
+
   const startPacking = (orderId: string) => {
     setActiveOrderId(orderId);
   };
@@ -31,7 +34,12 @@ export const PackingView: React.FC<PackingViewProps> = ({ salesOrders = [], onUp
   const handleCompletePacking = () => {
     if (activeOrder && onUpdateOrder) {
       onUpdateOrder({ ...activeOrder, status: 'Shipped' });
-      onShowToast?.(`Order ${activeOrder.orderNumber} packed and marked as Shipped`, 'success');
+      onShowToast?.(`Order ${activeOrder.orderNumber || activeOrder.id} packed and marked as Shipped`, 'success');
+      
+      if (isActive && (activeOrder.orderNumber === 'SO-20491' || activeOrder.id === 'SO-20491')) {
+        demoNextStep();
+      }
+
       setActiveOrderId(null);
     }
   };
